@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:5000
+@usuarioId = d3a17f1a-12a1-47e5-9074-9d7c2e3f13e7fdbc
+
+### Raiz / verificar se API está ativa
+GET {{baseUrl}}/
+
+### 1. Cadastro válido - esperado 201; copie o id retornado
+POST {{baseUrl}}/api/v1/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Maria Silva",
+  "email": "maria.teste@example.com",
+  "senha": "SenhaForte123",
+  "cargo": "Analista"
+}
+
+### 2. Consultar usuário pelo ID - esperado 200
+GET {{baseUrl}}/api/v1/usuarios/{{usuarioId}}
+
+### 3. Listar usuários - esperado 200
+GET {{baseUrl}}/api/v1/usuarios
+
+### 4. Atualizar usuário - esperado 200
+PUT {{baseUrl}}/api/v1/usuarios/{{usuarioId}}
+Content-Type: application/json
+
+{
+  "nome": "Maria Silva Atualizada",
+  "email": "maria.atualizada@example.com",
+  "cargo": "Coordenadora"
+}
+
+### 5. Desativar usuário - esperado 200 e ativo=false
+PATCH {{baseUrl}}/api/v1/usuarios/{{usuarioId}}/desativacao
+
+### 6. Consultar novamente - esperado 200 e ativo=false
+GET {{baseUrl}}/api/v1/usuarios/{{usuarioId}}
+
+### 7. Desativar novamente - esperado 200 (operação idempotente)
+PATCH {{baseUrl}}/api/v1/usuarios/{{usuarioId}}/desativacao
+
+### 8. ID inexistente - esperado 404
+GET {{baseUrl}}/api/v1/usuarios/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+### 9. E-mail duplicado - execute após o primeiro cadastro; esperado 409
+POST {{baseUrl}}/api/v1/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Outro Usuário",
+  "email": "maria.teste@example.com",
+  "senha": "OutraSenha123"
+}
+
+### 10. Entrada inválida - esperado 400
+POST {{baseUrl}}/api/v1/usuarios
+Content-Type: application/json
+
+{
+  "nome": "",
+  "email": "email-invalido",
+  "senha": "123"
+}
+
+### 11. Atualização com e-mail duplicado - esperado 409
+PUT {{baseUrl}}/api/v1/usuarios/{{usuarioId}}
+Content-Type: application/json
+
+{
+  "nome": "Maria Silva",
+  "email": "maria.teste@example.com",
+  "cargo": "Analista"
+}
